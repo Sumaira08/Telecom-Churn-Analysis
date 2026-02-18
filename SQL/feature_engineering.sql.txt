@@ -1,0 +1,61 @@
+-- ============================================
+-- Feature Engineering & Analysis
+-- Project: Telecom Churn Analysis
+-- ============================================
+
+-- 1. Tenure Group Feature
+ALTER TABLE telecom_churn_clean
+ADD COLUMN IF NOT EXISTS tenure_group VARCHAR(20);
+
+UPDATE telecom_churn_clean
+SET tenure_group =
+    CASE
+        WHEN tenure <= 12 THEN 'New'
+        WHEN tenure BETWEEN 13 AND 36 THEN 'Mid-term'
+        ELSE 'Long-term'
+    END;
+
+-- 2. Add-on Engagement Feature
+ALTER TABLE telecom_churn_clean
+ADD COLUMN IF NOT EXISTS addon_count INT;
+
+UPDATE telecom_churn_clean
+SET addon_count =
+    (online_security = 'Yes')::INT +
+    (online_backup = 'Yes')::INT +
+    (device_protection = 'Yes')::INT +
+    (tech_support = 'Yes')::INT +
+    (streaming_tv = 'Yes')::INT +
+    (streaming_movies = 'Yes')::INT;
+
+-- 3. Churn by Contract Type
+SELECT
+    contract,
+    COUNT(*) AS total_customers,
+    SUM((churn = 'Yes')::INT) AS churned_customers,
+    ROUND(100.0 * SUM((churn = 'Yes')::INT) / COUNT(*), 2) AS churn_rate
+FROM telecom_churn_clean
+GROUP BY contract
+ORDER BY churn_rate DESC;
+
+-- 4. Churn by Payment Method
+SELECT
+    payment_method,
+    ROUND(100.0 * SUM((churn = 'Yes')::INT) / COUNT(*), 2) AS churn_rate
+FROM telecom_churn_clean
+GROUP BY payment_method
+ORDER BY churn_rate DESC;
+
+-- 5. Churn by Engagement Level
+SELECT
+    addon_count,
+    ROUND(100.0 * SUM((churn = 'Yes')::INT) / COUNT(*), 2) AS churn_rate
+FROM telecom_churn_clean
+GROUP BY addon_count
+ORDER BY addon_count;
+
+-- 6. Revenue at Risk
+SELECT
+    ROUND(SUM(monthly_charges), 2) AS revenue_at_risk
+FROM telecom_churn_clean
+WHERE churn = 'Yes';

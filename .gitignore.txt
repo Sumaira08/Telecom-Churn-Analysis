@@ -1,0 +1,14 @@
+# Ignore Python cache
+__pycache__/
+*.pyc
+
+# Ignore Jupyter checkpoints
+.ipynb_checkpoints/
+
+# Ignore local env
+.env
+venv/
+
+# Ignore OS files
+.DS_Store
+Thumbs.db

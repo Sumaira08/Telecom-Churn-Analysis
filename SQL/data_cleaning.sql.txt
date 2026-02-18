@@ -1,0 +1,37 @@
+-- ============================================
+-- Data Cleaning Script
+-- Project: Telecom Churn Analysis
+-- Description: Clean raw telecom churn data
+-- ============================================
+
+-- Step 1: Create clean table with proper data types
+CREATE TABLE telecom_churn_clean AS
+SELECT
+    customer_id,
+    gender,
+    senior_citizen,
+    partner,
+    dependents,
+    tenure,
+    phone_service,
+    multiple_lines,
+    internet_service,
+    online_security,
+    online_backup,
+    device_protection,
+    tech_support,
+    streaming_tv,
+    streaming_movies,
+    contract,
+    paperless_billing,
+    payment_method,
+    monthly_charges,
+    NULLIF(total_charges, '')::NUMERIC AS total_charges,
+    churn
+FROM telecom_churn_raw;
+
+-- Step 2: Validate cleaning
+SELECT
+    COUNT(*) AS total_rows,
+    COUNT(total_charges) AS non_null_total_charges
+FROM telecom_churn_clean;
